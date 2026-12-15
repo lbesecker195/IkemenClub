@@ -1,0 +1,46 @@
+# /etc/nginx/sites-available/ikemen.club
+# ikemen.club -> static landing page (index.html + Hero_Image.jpeg) in /var/www/IkemenClub/current.
+# Ship changes with deploy/deploy.sh from the Ikemen Club project.
+#
+# certbot adds the :443 block. Per 000-tls-guard, this file must always keep
+# BOTH a :80 and a :443 server block once a cert exists.
+# Only the apex is served: www.ikemen.club had no DNS record on 2026-12-03.
+
+server {
+    server_name ikemen.club;
+
+    root /var/www/IkemenClub/current;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Always revalidate the page itself so a deploy shows up immediately.
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    listen [::]:443 ssl; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/ikemen.club/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/ikemen.club/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+
+}
+
+
+server {
+    if ($host = ikemen.club) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+
+
+    listen 80;
+    listen [::]:80;
+    server_name ikemen.club;
+    return 404; # managed by Certbot
+
+
+}
