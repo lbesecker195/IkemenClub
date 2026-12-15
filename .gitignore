@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Credentials: account claim tokens and keys never go in git
+*.private.json
+*.pem
+*.key
+.env
+.env.*
+
+# Local Claude Code settings
+.claude/settings.local.json
